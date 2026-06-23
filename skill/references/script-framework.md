@@ -20,8 +20,7 @@
 - Breathless gag (≈1×): excited run-on (one long unpunctuated line) → `[gasps]` → "Oh, hoot...
   I ran out of breath again. Mama always tells me to talk slower when I'm excited."
 - End card: ACTIVITY BOOK headline + "<END_CARD_SUBLINE>" + "download free e-book
-  @ <WEBSITE>" + nonprofit footer ("...SHISHARKA... EIN 41-2524803" / "SHISHARKA means
-  PINECONE ;)").
+  @ <WEBSITE>" + nonprofit footer ("<FUNDING_DISCLOSURE>" / "<TAGLINE_FOOTER_LINE>").
 
 ## Series: "<CHARACTER_NAME>' Little Changemakers" (social entrepreneurship)
 Profile one real "give-more-than-you-take" company per episode; teach the lesson through its

@@ -93,7 +93,7 @@ for i, s in enumerate(SLIDES, start=1):
     d = ImageDraw.Draw(ov)
 
     if s.get("cta"):
-        # CTA stack in the open space ABOVE Hoots' face (he sits lower-center)
+        # CTA stack in the open space ABOVE the character's face (it sits lower-center)
         scrim_top(d, int(H * 0.52), strength=205)
         y = int(H * 0.10)
         y = centered(d, s["lines"][0], font(BOLD, 66), y, CREAM)

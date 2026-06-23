@@ -25,7 +25,8 @@ sections below (`SKILL.md`, `references/*.md`, `scripts/*`). Then in Claude Code
 | Placeholder | What it is |
 |---|---|
 | `<BRAND_NAME>` / `<CHARACTER_NAME>` | Your show + hero name |
-| `<MENTOR_NAME>` / supporting cast | Other characters |
+| `<CHARACTER_PHYSICAL_DESCRIPTION>` | One-line look of your hero (species, colors, outfit) |
+| `<MENTOR_NAME>` / `<SUPPORTING1_NAME>` / `<SUPPORTING2_NAME>` | Mentor + supporting cast names |
 | `<SIGNATURE_GREETING>` | Your hero's catchphrase opener |
 | `<ELEVENLABS_VOICE_ID>` | Your cloned character voice id |
 | `<CHARACTER_REF_MEDIA_ID>` … | Higgsfield media ids for each character reference image |
@@ -35,6 +36,8 @@ sections below (`SKILL.md`, `references/*.md`, `scripts/*`). Then in Claude Code
 | `<END_CARD_HEADLINE>` / `<END_CARD_SUBLINE>` | Your product/CTA end-card lines |
 | `<CTA_LINE>` / `<WEBSITE>` / `<SOCIAL_HANDLE>` | Your call-to-action, site, handle |
 | `<FUNDING_DISCLOSURE>` / `<TAGLINE_FOOTER_LINE>` | Any required legal/footer lines |
+| `<TIKTOK_HASHTAGS>` / `<INSTAGRAM_HASHTAGS>` / `<YOUTUBE_HASHTAGS>` | Per-platform hashtag blocks (set in `make_deliverables.py`) |
+| `<YOUTUBE_TITLE>` | Title passed to `make_deliverables.py --title` per episode |
 | Style block + character description | Swap the look/species to your own (see models-and-style) |
 
 Also set `ELEVENLABS_API_KEY` (and `FAL_KEY` if you use the optional fal client) in a gitignored
@@ -46,15 +49,16 @@ Also set `ELEVENLABS_API_KEY` (and `FAL_KEY` if you use the optional fal client)
 
 ````markdown
 ---
-name: happy-hoots-studio
+name: cartoon-studio
 description: >
   End-to-end producer for <BRAND_NAME> / <CHARACTER_NAME> cartoon episodes. Use whenever someone
   wants to make a new <CHARACTER_NAME> video, <BRAND_NAME> episode, kids' cartoon short, or social
-  slideshow for this brand — e.g. "make a <BRAND_NAME> episode about saving bees", "new Captain
-  Hoots video on honesty", "turn this idea into a cartoon". Takes a one-line video IDEA and
-  drives the whole proven pipeline: script → keyframe stills (samples to approve) → voice →
+  slideshow for this brand — e.g. "make a <BRAND_NAME> episode about saving bees", "new
+  <CHARACTER_NAME> video on honesty", "turn this idea into a cartoon". Takes a one-line video IDEA
+  and drives the whole proven pipeline: script → keyframe stills (samples to approve) → voice →
   animation → assembled 9:16 movie (captions, subtitles, comic SFX, music, cover) → 6-slide
-  carousel → packaged download. Built for a VA: enter an idea, follow the steps, hand back files.
+  carousel → per-platform packaged folders. Built for a VA: enter an idea, follow the steps,
+  hand back files.
 ---
 
 # <BRAND_NAME> Studio
@@ -109,15 +113,29 @@ Using the bundled `scripts/` (adapt per-episode content) + ffmpeg/PIL:
   line, return after), then prepend the **~0.7s silent cover** (`make_intro.py` → first frame =
   thumbnail). See `references/assembly.md` for the exact ffmpeg recipe.
 
-### 6. Slideshow  → `slideshow/` (9:16) + `slideshow/instagram/` (4:5)
+### 6. Slideshow + captions  → `slideshow/` (9:16) + `slideshow/instagram/` (4:5)
 `python3 scripts/make_slides.py 1080 1920 slideshow` and `... 1080 1350 slideshow/instagram`.
-Point its SLIDES at the 6 beat stills; captions go in open space, never over the face/bird.
-Write the post `caption.txt` and run it through the `sound-human` skill.
+Point its SLIDES at the 6 beat stills; captions go in open space, never over the face/character.
+Then write **four** platform captions (run each through the `sound-human` skill) — one per
+destination, each genuinely its own (slides/carousel = swipe voice; video/reel = watch voice):
+`slideshow/caption-tiktok.txt` (TikTok slides), `slideshow/instagram/caption-instagram.txt`
+(IG carousel), `final/caption-video.txt` (TikTok video / general), `final/caption-reel.txt`
+(IG reel — not a clone of the TikTok video). YouTube's title/description are derived in step 7.
+**Every TikTok caption (slides AND video) must end with the `<TIKTOK_HASHTAGS>` block** — see
+`references/captions-and-distribution.md`.
 
-### 7. Package for upload  → `final/<slug>-PACKAGE/`
-Collect the final mp4, both slideshow folders, and caption.txt into one folder and zip it:
-`cd final && zip -r <slug>-package.zip <slug>.mp4 ../slideshow caption.txt`. Hand back the zip
-path so the VA can download + upload. Keep a LOCKED copy + git tag of the approved master.
+### 7. Package per platform  → `deliverables/`
+`/opt/homebrew/bin/python3 scripts/make_deliverables.py <episode_dir> --title "<YOUTUBE_TITLE>"`
+(use a python with Pillow — it makes the 16:9 thumbnail + 4:5 cover). This assembles the
+VA-ready, **self-contained per-platform** tree from the step 5–6 outputs:
+- `deliverables/tiktok/{video,slides}` (9:16) · `instagram/{reel,carousel}` (4:5)
+- `youtube/short` (video-only — no carousel; gets a 16:9 `thumbnail.jpg` + `title.txt` /
+  `description.txt` + a 9:16 `cover-9x16.jpg`)
+- `deliverables/README.txt` — a one-page "what to post where" for the VA.
+The video master is COPIED into each platform folder; **every folder gets its own format-correct
+`cover.jpg`** and its own caption. Fill the `<…_HASHTAGS>` / `<WEBSITE>` placeholders in
+`make_deliverables.py` first. Hand back the `deliverables/` path. Keep a LOCKED copy + git tag of
+the approved master.
 
 ## Guardrails
 - **Likeness:** never depict a real living person's recognizable face on this monetized kids'
@@ -237,19 +255,18 @@ Reuse the same voice id forever so <CHARACTER_NAME> sounds identical across epis
 "High-end Pixar / DreamWorks 3D animated render, soft glossy plush subsurface feathers/fur,
 soft global-illumination + gentle rim light, shallow depth of field, big sparkling expressive
 eyes, feature-film quality; keep the character's identity, colors and markings exactly as the
-reference." For dialogue shots add: open beak / talking mouth. Describe Hoots explicitly:
-"round orange owl, green knitted acorn-cap hat, green leaf bandana, big warm brown eyes, small
-yellow beak and yellow feet" (+ any signature accessory in finale shots).
+reference." For dialogue shots add: open / talking mouth. Describe <CHARACTER_NAME> explicitly:
+"<CHARACTER_PHYSICAL_DESCRIPTION>" (+ any signature accessory in finale shots).
 
 ## Character reference media IDs (Higgsfield) — reuse for consistency
 | Character | Media ID |
 |---|---|
 | <CHARACTER_NAME> (standing 2D ref) | `<CHARACTER_REF_MEDIA_ID>` |
 | <CHARACTER_NAME> (flying 2D ref)   | `<CHARACTER_REF2_MEDIA_ID>` |
-| Henrietta Hoot                  | `<MENTOR_REF_MEDIA_ID>` |
-| J.J. Owlington                  | `<SUPPORTING1_REF_MEDIA_ID>` |
-| Mindy                           | `<SUPPORTING2_REF_MEDIA_ID>` |
-| 3D Hoots talking keyframe (open mouth) | `<CHARACTER_TALKING_KEYFRAME_ID>` |
+| <MENTOR_NAME>                   | `<MENTOR_REF_MEDIA_ID>` |
+| <SUPPORTING1_NAME>              | `<SUPPORTING1_REF_MEDIA_ID>` |
+| <SUPPORTING2_NAME>              | `<SUPPORTING2_REF_MEDIA_ID>` |
+| 3D <CHARACTER_NAME> talking keyframe (open mouth) | `<CHARACTER_TALKING_KEYFRAME_ID>` |
 
 3D character look sheet + more IDs: `3d/style-bible-3d.md`. Source art: `<your-character-art-folder>/`.
 Multi-character stills: pass both refs (role `image`) and call them "reference 1 / reference 2".
@@ -498,7 +515,7 @@ SHOTS = [
         "I told her I was scared."]),
     ("video-clips/norm/n05.mp4",      "audio/shot05.mp3", [
         "She looked at me with her big, kind eyes, and said:",
-        "Little Hoots. If something doesn't feel right...",
+        "Little <CHARACTER_NAME>. If something doesn't feel right...",
         "you stand up for what you believe in."]),
     ("video-clips/norm/n06.mp4",      "audio/shot06.mp3", [
         "Stand up? Me? I'm only THIS big!",
@@ -1059,7 +1076,7 @@ for i, s in enumerate(SLIDES, start=1):
     d = ImageDraw.Draw(ov)
 
     if s.get("cta"):
-        # CTA stack in the open space ABOVE Hoots' face (he sits lower-center)
+        # CTA stack in the open space ABOVE the character's face (it sits lower-center)
         scrim_top(d, int(H * 0.52), strength=205)
         y = int(H * 0.10)
         y = centered(d, s["lines"][0], font(BOLD, 66), y, CREAM)
@@ -1164,3 +1181,559 @@ ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i concat.txt -c:v libx
 echo "spine built"
 ```
 
+
+### scripts/make_deliverables.py
+```python
+#!/usr/bin/env python3
+"""Assemble the VA-ready, per-platform deliverables/ folder for one episode.
+
+Run AFTER the build is done (final video, slideshow 9:16 + instagram 4:5, captions,
+cover). It does NOT regenerate anything heavy — it copies the finished build outputs
+into a clean, self-contained handoff tree and derives each platform's caption text:
+
+    deliverables/
+      tiktok/    video/   episode.mp4 · caption.txt (+ mandatory hashtags) · cover.jpg
+                 slides/  slide_1..6.jpg (9:16) · caption.txt · music.m4a
+      instagram/ reel/    episode.mp4 · caption.txt · cover.jpg
+                 carousel/slide_1..6.jpg (4:5) · caption.txt · music.m4a
+      youtube/   short/   episode.mp4 · title.txt · description.txt · thumbnail.jpg (16:9)
+                          · cover-9x16.jpg
+      README.txt          one-page "what to post where" guide for the VA
+
+Self-contained = the video file is COPIED into each platform folder, so the VA opens
+one folder and posts everything from it. Every folder gets its own format-correct cover.
+
+Fill the <PLACEHOLDER> hashtag/site values below with your own before first run.
+
+Sources (relative to <episode_dir>, all optional — missing ones are warned, not fatal):
+    final/<master>.mp4              video master (auto-detected: the .mp4 in final/
+                                    NOT containing 'body' or 'no-music'; or --video)
+    final/cover-feed.jpg            upload cover / thumbnail base (9:16)
+    final/caption-video.txt         video caption body (+ tiktok/ig hashtag footer)
+    final/caption-reel.txt          OPTIONAL: own caption for the IG reel
+    slideshow/slide_1..6.jpg        TikTok slides (9:16)
+    slideshow/caption-tiktok.txt    TikTok slideshow caption (already has hashtags)
+    slideshow/slideshow-music.m4a   slideshow music
+    slideshow/instagram/slide_1..6.jpg        Instagram carousel slides (4:5)
+    slideshow/instagram/caption-instagram.txt Instagram carousel caption
+    slideshow/instagram/slideshow-music.m4a   carousel music
+
+Usage:
+    /opt/homebrew/bin/python3 make_deliverables.py <episode_dir> --title "<YouTube title>"
+
+(Use a python that has Pillow — the 16:9 thumbnail + 4:5 cover need it.)
+"""
+import argparse
+import os
+import re
+import shutil
+import sys
+
+# --- CONFIG: fill these in for your brand -----------------------------------
+# Mandatory hashtag block that must end EVERY TikTok post (slides AND video).
+TIKTOK_TAGS = "<TIKTOK_HASHTAGS>"
+# Instagram hashtags (used for the reel fallback caption).
+IG_TAGS_FALLBACK = "<INSTAGRAM_HASHTAGS>"
+# A short hashtag set for the YouTube description.
+YT_TAGS = "<YOUTUBE_HASHTAGS>"
+# Your site, used to clean up "link in bio" phrasing for YouTube (no bio links there).
+WEBSITE = "<WEBSITE>"
+BRAND_NAME = "<BRAND_NAME>"
+# ----------------------------------------------------------------------------
+
+WARN = []
+
+
+def warn(msg):
+    WARN.append(msg)
+    print(f"  ! {msg}")
+
+
+def copy(src, dst):
+    """Copy src -> dst (dst is a full file path). Warn + skip if src missing."""
+    if not os.path.isfile(src):
+        warn(f"missing source, skipped: {src}")
+        return False
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy2(src, dst)
+    print(f"  + {os.path.relpath(dst)}")
+    return True
+
+
+def write(dst, text):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "w") as f:
+        f.write(text.rstrip() + "\n")
+    print(f"  + {os.path.relpath(dst)}")
+
+
+def detect_video(final_dir, override):
+    if override:
+        return override
+    if not os.path.isdir(final_dir):
+        return None
+    cands = [
+        f for f in os.listdir(final_dir)
+        if f.endswith(".mp4")
+        and "body" not in f and "no-music" not in f and "no_music" not in f
+    ]
+    if not cands:
+        return None
+    cands.sort(key=lambda f: (len(f), f), reverse=True)
+    return os.path.join(final_dir, cands[0])
+
+
+def parse_video_caption(path):
+    """Return (body, tiktok_tags, ig_tags) parsed from final/caption-video.txt."""
+    if not os.path.isfile(path):
+        warn(f"missing {path} — platform video/reel captions will be sparse")
+        return "", "", ""
+    text = open(path).read()
+    parts = re.split(r"\n[─\-]{6,}\n", text, maxsplit=1)
+    body = parts[0].strip()
+    footer = parts[1] if len(parts) > 1 else ""
+    tt = ig = ""
+    m = re.search(r"TIKTOK.*?\n(#.+)", footer)
+    if m:
+        tt = m.group(1).strip()
+    m = re.search(r"INSTAGRAM.*?\n(#.+)", footer)
+    if m:
+        ig = m.group(1).strip()
+    return body, tt, ig
+
+
+def make_cover_4x5(cover_path, out_path):
+    """1080x1350 (4:5) cover for the IG carousel, center-cropped from the 9:16 cover.
+    Keep your cover's title in the center-safe band so a center crop preserves it."""
+    try:
+        from PIL import Image
+    except ImportError:
+        warn("Pillow not available — skipped 4:5 carousel cover")
+        return False
+    if not os.path.isfile(cover_path):
+        warn(f"missing cover {cover_path} — skipped 4:5 carousel cover")
+        return False
+    im = Image.open(cover_path).convert("RGB")
+    TW, TH = 1080, 1350
+    s = max(TW / im.width, TH / im.height)
+    im = im.resize((int(round(im.width * s)), int(round(im.height * s))), Image.LANCZOS)
+    x, y = (im.width - TW) // 2, (im.height - TH) // 2
+    im = im.crop((x, y, x + TW, y + TH))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    im.save(out_path, quality=92)
+    print(f"  + {os.path.relpath(out_path)}")
+    return True
+
+
+def make_thumbnail_16x9(cover_path, out_path):
+    """1920x1080 YouTube thumbnail: blurred cover fill + sharp 9:16 cover centered."""
+    try:
+        from PIL import Image, ImageOps, ImageFilter
+    except ImportError:
+        warn("Pillow not available — skipped 16:9 thumbnail")
+        return False
+    if not os.path.isfile(cover_path):
+        warn(f"missing cover {cover_path} — skipped 16:9 thumbnail")
+        return False
+    cover = Image.open(cover_path).convert("RGB")
+    TW, TH = 1920, 1080
+    bg = ImageOps.fit(cover, (TW, TH), Image.LANCZOS).filter(ImageFilter.GaussianBlur(40))
+    bg = Image.blend(bg, Image.new("RGB", (TW, TH), (20, 24, 34)), 0.25)
+    s = TH / cover.height
+    fw = int(round(cover.width * s))
+    fg = cover.resize((fw, TH), Image.LANCZOS)
+    bg.paste(fg, ((TW - fw) // 2, 0))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    bg.save(out_path, quality=92)
+    print(f"  + {os.path.relpath(out_path)}")
+    return True
+
+
+README = """{brand} — {ep} — deliverables/  (VA handoff)
+
+Each folder below is self-contained: open it, grab the files, post.
+
+TIKTOK
+  tiktok/video/     -> post episode.mp4, paste caption.txt (hashtags already included)
+  tiktok/slides/    -> photo/slideshow post of slide_1..6.jpg, caption.txt, add music.m4a
+                       (or pick a TRENDING in-app sound for reach)
+
+INSTAGRAM
+  instagram/reel/      -> Reel: episode.mp4 + caption.txt, cover.jpg as the cover frame
+  instagram/carousel/  -> carousel of slide_1..6.jpg (4:5), caption.txt, music.m4a
+
+YOUTUBE
+  youtube/short/    -> upload episode.mp4 as a Short. title.txt = title,
+                       description.txt = description. thumbnail.jpg (16:9) for the
+                       watch page; cover-9x16.jpg is the in-feed Shorts cover.
+
+Reminders: link CTA = {site}. Every TikTok post ends with the mandatory hashtag block
+(already baked into the captions).
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("episode_dir")
+    ap.add_argument("--title", default=None, help="YouTube title")
+    ap.add_argument("--video", default=None, help="explicit path to the video master")
+    args = ap.parse_args()
+
+    ep = os.path.abspath(args.episode_dir)
+    if not os.path.isdir(ep):
+        sys.exit(f"not a directory: {ep}")
+    epname = os.path.basename(ep.rstrip("/"))
+    title = args.title or epname.replace("-", " ").title() + f" | {BRAND_NAME}"
+
+    final = os.path.join(ep, "final")
+    slides = os.path.join(ep, "slideshow")
+    ig = os.path.join(slides, "instagram")
+    out = os.path.join(ep, "deliverables")
+
+    video = detect_video(final, args.video)
+    if not video or not os.path.isfile(video):
+        warn(f"no video master found in {final} — video/reel/short folders will lack episode.mp4")
+        video = None
+    else:
+        print(f"video master: {os.path.relpath(video)}")
+
+    cover = os.path.join(final, "cover-feed.jpg")
+    body, tt_tags, ig_tags = parse_video_caption(os.path.join(final, "caption-video.txt"))
+    tt_tags = tt_tags or TIKTOK_TAGS          # enforce mandatory block
+    ig_tags = ig_tags or IG_TAGS_FALLBACK
+
+    print("\nTIKTOK")
+    if video:
+        copy(video, os.path.join(out, "tiktok/video/episode.mp4"))
+    copy(cover, os.path.join(out, "tiktok/video/cover.jpg"))
+    if body:
+        write(os.path.join(out, "tiktok/video/caption.txt"), body + "\n\n" + TIKTOK_TAGS)
+    for i in range(1, 7):
+        copy(os.path.join(slides, f"slide_{i}.jpg"),
+             os.path.join(out, f"tiktok/slides/slide_{i}.jpg"))
+    copy(cover, os.path.join(out, "tiktok/slides/cover.jpg"))
+    copy(os.path.join(slides, "caption-tiktok.txt"),
+         os.path.join(out, "tiktok/slides/caption.txt"))
+    copy(os.path.join(slides, "slideshow-music.m4a"),
+         os.path.join(out, "tiktok/slides/music.m4a"))
+
+    print("\nINSTAGRAM")
+    if video:
+        copy(video, os.path.join(out, "instagram/reel/episode.mp4"))
+    copy(cover, os.path.join(out, "instagram/reel/cover.jpg"))
+    # Reel gets its OWN caption when final/caption-reel.txt exists (distinct from the
+    # TikTok video); otherwise fall back to the video body + IG hashtags.
+    reel_src = os.path.join(final, "caption-reel.txt")
+    if os.path.isfile(reel_src):
+        copy(reel_src, os.path.join(out, "instagram/reel/caption.txt"))
+    elif body:
+        write(os.path.join(out, "instagram/reel/caption.txt"), body + "\n\n" + ig_tags)
+    for i in range(1, 7):
+        copy(os.path.join(ig, f"slide_{i}.jpg"),
+             os.path.join(out, f"instagram/carousel/slide_{i}.jpg"))
+    make_cover_4x5(cover, os.path.join(out, "instagram/carousel/cover.jpg"))
+    copy(os.path.join(ig, "caption-instagram.txt"),
+         os.path.join(out, "instagram/carousel/caption.txt"))
+    copy(os.path.join(ig, "slideshow-music.m4a"),
+         os.path.join(out, "instagram/carousel/music.m4a"))
+
+    print("\nYOUTUBE")
+    if video:
+        copy(video, os.path.join(out, "youtube/short/episode.mp4"))
+    write(os.path.join(out, "youtube/short/title.txt"), title)
+    if body:
+        # YouTube has no "link in bio" — point at the site instead.
+        yt_desc = re.sub(r"\(?link in bio\)?", f"→ {WEBSITE}", body)
+        write(os.path.join(out, "youtube/short/description.txt"), yt_desc + "\n\n" + YT_TAGS)
+    make_thumbnail_16x9(cover, os.path.join(out, "youtube/short/thumbnail.jpg"))
+    copy(cover, os.path.join(out, "youtube/short/cover-9x16.jpg"))
+
+    write(os.path.join(out, "README.txt"), README.format(brand=BRAND_NAME, ep=epname, site=WEBSITE))
+
+    print(f"\nDONE -> {os.path.relpath(out)}")
+    if WARN:
+        print(f"\n{len(WARN)} warning(s):")
+        for w in WARN:
+            print(f"  - {w}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+
+## 📁 references/captions-and-distribution.md
+
+# Captions, Music & Distribution
+
+Every episode ships across THREE platforms (TikTok, Instagram, YouTube) in TWO formats
+(video + slides). Use platform-specific captions and the correct proportions. Write captions in
+your brand's human voice (run the `sound-human` skill): lowercase starts ok, fragments, no
+em-dashes, no AI tells.
+
+## Proportions (produced by make_slides.py)
+- **TikTok** slideshow + video: **9:16 → 1080x1920** (`slideshow/`)
+- **Instagram** carousel: **4:5 → 1080x1350** (`slideshow/instagram/`)
+- **Video master:** 9:16 1080x1920 — works for TikTok video, IG Reels, and YouTube Shorts.
+
+## Music for slideshows / carousels
+- **Primary:** add a **trending native sound in-app** (TikTok photo mode / IG) — best reach and
+  the only legal way to use licensed/popular songs.
+- **Fallback (royalty-free, yours):** the episode's `audio/music-bed.m4a` — copied into both
+  slideshow folders as `slideshow-music.m4a` so it can be baked in if needed.
+- The VIDEO already has your generated music bed mixed in (with the emotional dip).
+
+## Caption files (write per episode — one per destination)
+Each post gets its OWN caption. Slides/carousel use a "swipe" voice; video/reel use a "watch"
+voice; the carousel caption must differ from the video caption.
+- `slideshow/caption-tiktok.txt` — TikTok SLIDES. **Always end with the TikTok hashtag block.**
+- `slideshow/instagram/caption-instagram.txt` — Instagram CAROUSEL (IG-style tags, "link in bio").
+- `final/caption-video.txt` — the VIDEO post (TikTok video / general), with a
+  "▶ TikTok / ▶ Instagram" hashtag-variant footer block (parsed by `make_deliverables.py`).
+- `final/caption-reel.txt` — the Instagram REEL, in its own voice (not a clone of the TikTok
+  video). Optional; if absent, the reel falls back to the video body + IG hashtags.
+- YouTube `title.txt` / `description.txt` are derived by `make_deliverables.py`.
+- Include your `<FUNDING_DISCLOSURE>` + `<TAGLINE_FOOTER_LINE>` on IG / long captions.
+
+## TikTok hashtag block (ALWAYS include on every TikTok post — slides AND video)
+```
+<TIKTOK_HASHTAGS>
+```
+
+## Instagram hashtags (brand-leaning, swap freely)
+```
+<INSTAGRAM_HASHTAGS>
+```
+
+## YouTube hashtags (short set for the description)
+```
+<YOUTUBE_HASHTAGS>
+```
+
+## Standard link CTA (use this EXACT line for the link, every caption)
+```
+<CTA_LINE> (<WEBSITE>)
+```
+
+## Per-platform packaging → `deliverables/`
+Run `make_deliverables.py <episode_dir> --title "<YOUTUBE_TITLE>"` after the build. It produces a
+**self-contained per-platform** handoff tree (video copied into each folder, a format-correct
+`cover.jpg` in every folder, and the right caption per destination):
+```
+deliverables/
+  tiktok/    video/   episode.mp4 · caption.txt (+ hashtags) · cover.jpg (9:16)
+             slides/  slide_1..6.jpg (9:16) · caption.txt · music.m4a · cover.jpg
+  instagram/ reel/    episode.mp4 · caption.txt · cover.jpg (9:16)
+             carousel/slide_1..6.jpg (4:5) · caption.txt · music.m4a · cover.jpg (4:5)
+  youtube/   short/   episode.mp4 · title.txt · description.txt · thumbnail.jpg (16:9) · cover-9x16.jpg
+  README.txt          one-page "what to post where" for the VA
+```
+YouTube Shorts is video-only (no carousel). Fill the `<…_HASHTAGS>` / `<WEBSITE>` placeholders in
+`make_deliverables.py` before the first run.
+
+
+---
+
+## 🎬 Second skill: lipsync-qa
+
+Install the `lipsync-qa/` folder as `.claude/skills/lipsync-qa/`.
+
+
+### lipsync-qa/SKILL.md
+
+---
+name: lipsync-qa
+description: >
+  Quality-check lip-sync on AI-generated character animation clips (Higgsfield/Wan, or any
+  talking-character video). Use this BEFORE stitching clips into a final cut, whenever a user
+  says a clip's "lips/mouth aren't synced", asks to "check lip-sync", "QA the animation", or
+  wants to find which shots need re-rendering. Detects the most common failure — the mouth
+  moving during silence — by scanning the voice track for silent gaps and pulling the exact
+  video frames at those moments to inspect. Always run this on a batch of fresh clips rather
+  than waiting for the user to spot problems by eye.
+---
+
+# Lip-Sync QA
+
+AI video models (Wan 2.7, etc.) drive a character's mouth from an audio track, but they
+routinely keep the mouth flapping through pauses and silences — the single most common and most
+noticeable lip-sync defect. A human watching has to catch it by eye, shot by shot. This skill
+automates the catch: it finds where the voice is silent and shows you the frame the model drew
+there. During silence the mouth must be **closed**. If it's open, that shot is broken and should
+be re-rendered.
+
+It can't certify perfect sync of every syllable (subtle mid-word drift is genuinely hard to
+measure on a stylized face), but it reliably catches the obvious, shareable-embarrassment-level
+errors — which is what matters before publishing.
+
+## When to run it
+
+- Right after a batch of talking-character clips finishes rendering, before assembly.
+- When the user reports any clip where the mouth doesn't match the voice.
+- Before re-stitching a final master, to avoid baking a bad shot into the cut.
+
+## Workflow
+
+1. **Run the checker on each clip.** Prefer passing the original clean voice track (the
+   ElevenLabs VO mp3) via `--audio` — it's pure speech, so silent gaps are detected cleanly. The
+   voice and the rendered clip are aligned at t=0, so the timestamps map straight onto the video.
+   If you don't have the separate VO, omit `--audio` and it uses the clip's own track.
+
+   ```bash
+   python3 lipsync-qa/scripts/check_lipsync.py \
+     --video episodes/<ep>/video-clips/shot08a.mp4 \
+     --audio episodes/<ep>/audio/shot08a.mp3 \
+     --outdir episodes/<ep>/video-clips/qa/shot08a
+   ```
+   (Use `python3`; create the parent `qa/` dir first so shell redirects don't fail.)
+
+   It prints a JSON manifest and writes frames named `silence_<t>s.png` (mouth should be CLOSED)
+   and `speech_<t>s.png` (control: mouth should be OPEN/moving).
+
+2. **View the frames and judge.** Read the `silence_*` frames with the Read tool. For each one,
+   ask the simple question: *is the mouth closed?* If a silence frame shows an open or
+   mid-syllable mouth, that shot has a lip-sync error. The `speech_*` frames are a sanity control
+   — the mouth should be active there; if the mouth is closed during speech too, the whole clip's
+   sync is off.
+
+3. **Report a verdict per shot.** For each clip: PASS (closed during all silences) or FLAG with
+   the specific timestamp(s) and what you saw. Keep it concrete — e.g. "shot08a: FLAG — mouth
+   open at 11.4s during a 0.6s pause."
+
+4. **Fix flagged shots by re-rendering**, not by editing frames. Re-run the Wan generation for
+   that shot with the pause rule stated emphatically in the prompt ("the mouth moves ONLY while
+   words are spoken; during every pause it is fully closed"). A fresh render rolls new motion and
+   usually resolves it. If a shot fails twice, try shortening or removing the long pause in the
+   voice line (long ellipsis pauses are the highest-risk trigger), then re-render.
+
+## Tuning
+
+- `--noise` (default `-35dB`): the loudness below which audio counts as silence. Raise toward
+  `-30dB` if real speech is being treated as silence; lower toward `-40dB` if short breaths are
+  being missed.
+- `--min-silence` (default `0.35` seconds): shortest gap to flag. Lower it to catch quick beats
+  between words; raise it to only inspect deliberate pauses.
+
+## Batch tip
+
+For a whole episode, loop the checker over every clip, collect the manifests, then read all the
+`silence_*` frames in as few Read batches as possible and give one consolidated PASS/FLAG table.
+That keeps the human in the loop with a single glance instead of clip-by-clip back-and-forth.
+
+
+### lipsync-qa/scripts/check_lipsync.py
+```python
+#!/usr/bin/env python3
+"""
+Lip-sync QA: find silent gaps in a voice track and extract the video frames at
+those moments so they can be visually checked. During silence the character's
+mouth should be CLOSED. If it's open, the clip has a lip-sync error and
+should be re-rendered.
+
+Also samples a few mid-speech frames (mouth SHOULD be moving/open) as a control.
+
+Usage:
+  check_lipsync.py --video shot08a.mp4 [--audio shot08a.mp3] [--outdir qa/shot08a]
+                   [--noise -35dB] [--min-silence 0.35]
+
+If --audio is omitted, the video's own audio track is used. Prefer passing the
+original ElevenLabs VO mp3 when available — it's pure speech, so silence
+detection is cleaner than on a muxed track that may carry ambient SFX/music.
+Voice and video are aligned at t=0, so timestamps map directly.
+
+Prints a JSON manifest to stdout and writes annotated frames to --outdir.
+"""
+import argparse, json, os, re, subprocess, sys
+
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def get_duration(path):
+    r = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", path])
+    return float(r.stdout.strip())
+
+
+def detect_silences(audio, noise, min_silence):
+    # ffmpeg silencedetect writes to stderr
+    r = run(["ffmpeg", "-hide_banner", "-i", audio, "-af",
+             f"silencedetect=noise={noise}:d={min_silence}", "-f", "null", "-"])
+    text = r.stderr
+    starts = [float(m) for m in re.findall(r"silence_start: ([\-0-9.]+)", text)]
+    ends = [float(m) for m in re.findall(r"silence_end: ([\-0-9.]+)", text)]
+    silences = []
+    for i, s in enumerate(starts):
+        e = ends[i] if i < len(ends) else None
+        silences.append((max(0.0, s), e))
+    return silences
+
+
+def extract_frame(video, t, out):
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{t:.3f}",
+         "-i", video, "-frames:v", "1", "-q:v", "2", out])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--video", required=True)
+    ap.add_argument("--audio")
+    ap.add_argument("--outdir", required=True)
+    ap.add_argument("--noise", default="-35dB")
+    ap.add_argument("--min-silence", type=float, default=0.35)
+    args = ap.parse_args()
+
+    os.makedirs(args.outdir, exist_ok=True)
+    audio = args.audio or args.video
+    vdur = get_duration(args.video)
+    silences = detect_silences(audio, args.noise, args.min_silence)
+
+    # Build silence intervals (clamp open-ended trailing silence to clip end).
+    intervals = []
+    for s, e in silences:
+        e = e if e is not None else vdur
+        if e > s:
+            intervals.append((s, e))
+
+    checks = []  # frames during silence — mouth SHOULD be closed
+    for s, e in intervals:
+        mid = (s + e) / 2.0
+        if mid >= vdur:
+            continue
+        fname = f"silence_{mid:.2f}s.png"
+        extract_frame(args.video, mid, os.path.join(args.outdir, fname))
+        checks.append({"type": "silence", "t": round(mid, 2),
+                       "window": [round(s, 2), round(e, 2)],
+                       "expect": "mouth CLOSED", "frame": fname})
+
+    # Sample speech control frames in the gaps between silences (mouth SHOULD move).
+    speech_pts, prev_end = [], 0.0
+    for s, e in intervals + [(vdur, vdur)]:
+        if s - prev_end > 0.8:
+            speech_pts.append((prev_end + s) / 2.0)
+        prev_end = e
+    for t in speech_pts:
+        if t >= vdur:
+            continue
+        fname = f"speech_{t:.2f}s.png"
+        extract_frame(args.video, t, os.path.join(args.outdir, fname))
+        checks.append({"type": "speech", "t": round(t, 2),
+                       "expect": "mouth OPEN/moving", "frame": fname})
+
+    manifest = {
+        "video": args.video,
+        "audio": audio,
+        "duration": round(vdur, 2),
+        "silence_intervals": [[round(s, 2), round(e, 2)] for s, e in intervals],
+        "frames_dir": args.outdir,
+        "checks": sorted(checks, key=lambda c: c["t"]),
+        "note": "View each 'silence' frame: mouth must be CLOSED. Any open mouth "
+                "during silence = lip-sync error -> re-render this shot.",
+    }
+    print(json.dumps(manifest, indent=2))
+
+
+if __name__ == "__main__":
+    main()
+```

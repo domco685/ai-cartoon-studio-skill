@@ -38,7 +38,7 @@ SHOTS = [
         "I told her I was scared."]),
     ("video-clips/norm/n05.mp4",      "audio/shot05.mp3", [
         "She looked at me with her big, kind eyes, and said:",
-        "Little Hoots. If something doesn't feel right...",
+        "Little <CHARACTER_NAME>. If something doesn't feel right...",
         "you stand up for what you believe in."]),
     ("video-clips/norm/n06.mp4",      "audio/shot06.mp3", [
         "Stand up? Me? I'm only THIS big!",

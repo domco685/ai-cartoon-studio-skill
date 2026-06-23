@@ -1,13 +1,14 @@
 ---
-name: happy-hoots-studio
+name: cartoon-studio
 description: >
   End-to-end producer for <BRAND_NAME> / <CHARACTER_NAME> cartoon episodes. Use whenever someone
   wants to make a new <CHARACTER_NAME> video, <BRAND_NAME> episode, kids' cartoon short, or social
-  slideshow for this brand — e.g. "make a <BRAND_NAME> episode about saving bees", "new Captain
-  Hoots video on honesty", "turn this idea into a cartoon". Takes a one-line video IDEA and
-  drives the whole proven pipeline: script → keyframe stills (samples to approve) → voice →
+  slideshow for this brand — e.g. "make a <BRAND_NAME> episode about saving bees", "new
+  <CHARACTER_NAME> video on honesty", "turn this idea into a cartoon". Takes a one-line video IDEA
+  and drives the whole proven pipeline: script → keyframe stills (samples to approve) → voice →
   animation → assembled 9:16 movie (captions, subtitles, comic SFX, music, cover) → 6-slide
-  carousel → packaged download. Built for a VA: enter an idea, follow the steps, hand back files.
+  carousel → per-platform packaged folders. Built for a VA: enter an idea, follow the steps,
+  hand back files.
 ---
 
 # <BRAND_NAME> Studio
@@ -62,15 +63,29 @@ Using the bundled `scripts/` (adapt per-episode content) + ffmpeg/PIL:
   line, return after), then prepend the **~0.7s silent cover** (`make_intro.py` → first frame =
   thumbnail). See `references/assembly.md` for the exact ffmpeg recipe.
 
-### 6. Slideshow  → `slideshow/` (9:16) + `slideshow/instagram/` (4:5)
+### 6. Slideshow + captions  → `slideshow/` (9:16) + `slideshow/instagram/` (4:5)
 `python3 scripts/make_slides.py 1080 1920 slideshow` and `... 1080 1350 slideshow/instagram`.
-Point its SLIDES at the 6 beat stills; captions go in open space, never over the face/bird.
-Write the post `caption.txt` and run it through the `sound-human` skill.
+Point its SLIDES at the 6 beat stills; captions go in open space, never over the face/character.
+Then write **four** platform captions (run each through the `sound-human` skill) — one per
+destination, each genuinely its own (slides/carousel = swipe voice; video/reel = watch voice):
+`slideshow/caption-tiktok.txt` (TikTok slides), `slideshow/instagram/caption-instagram.txt`
+(IG carousel), `final/caption-video.txt` (TikTok video / general), `final/caption-reel.txt`
+(IG reel — not a clone of the TikTok video). YouTube's title/description are derived in step 7.
+**Every TikTok caption (slides AND video) must end with the `<TIKTOK_HASHTAGS>` block** — see
+`references/captions-and-distribution.md`.
 
-### 7. Package for upload  → `final/<slug>-PACKAGE/`
-Collect the final mp4, both slideshow folders, and caption.txt into one folder and zip it:
-`cd final && zip -r <slug>-package.zip <slug>.mp4 ../slideshow caption.txt`. Hand back the zip
-path so the VA can download + upload. Keep a LOCKED copy + git tag of the approved master.
+### 7. Package per platform  → `deliverables/`
+`/opt/homebrew/bin/python3 scripts/make_deliverables.py <episode_dir> --title "<YOUTUBE_TITLE>"`
+(use a python with Pillow — it makes the 16:9 thumbnail + 4:5 cover). This assembles the
+VA-ready, **self-contained per-platform** tree from the step 5–6 outputs:
+- `deliverables/tiktok/{video,slides}` (9:16) · `instagram/{reel,carousel}` (4:5)
+- `youtube/short` (video-only — no carousel; gets a 16:9 `thumbnail.jpg` + `title.txt` /
+  `description.txt` + a 9:16 `cover-9x16.jpg`)
+- `deliverables/README.txt` — a one-page "what to post where" for the VA.
+The video master is COPIED into each platform folder; **every folder gets its own format-correct
+`cover.jpg`** and its own caption. Fill the `<…_HASHTAGS>` / `<WEBSITE>` placeholders in
+`make_deliverables.py` first. Hand back the `deliverables/` path. Keep a LOCKED copy + git tag of
+the approved master.
 
 ## Guardrails
 - **Likeness:** never depict a real living person's recognizable face on this monetized kids'

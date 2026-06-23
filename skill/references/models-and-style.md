@@ -17,19 +17,18 @@
 "High-end Pixar / DreamWorks 3D animated render, soft glossy plush subsurface feathers/fur,
 soft global-illumination + gentle rim light, shallow depth of field, big sparkling expressive
 eyes, feature-film quality; keep the character's identity, colors and markings exactly as the
-reference." For dialogue shots add: open beak / talking mouth. Describe Hoots explicitly:
-"round orange owl, green knitted acorn-cap hat, green leaf bandana, big warm brown eyes, small
-yellow beak and yellow feet" (+ signature accessory in finale shots).
+reference." For dialogue shots add: open / talking mouth. Describe <CHARACTER_NAME> explicitly:
+"<CHARACTER_PHYSICAL_DESCRIPTION>" (+ signature accessory in finale shots).
 
 ## Character reference media IDs (Higgsfield) — reuse for consistency
 | Character | Media ID |
 |---|---|
 | <CHARACTER_NAME> (standing 2D ref) | `<CHARACTER_REF_MEDIA_ID>` |
 | <CHARACTER_NAME> (flying 2D ref)   | `<CHARACTER_REF2_MEDIA_ID>` |
-| Henrietta Hoot                  | `<MENTOR_REF_MEDIA_ID>` |
-| J.J. Owlington                  | `<SUPPORTING1_REF_MEDIA_ID>` |
-| Mindy                           | `<SUPPORTING2_REF_MEDIA_ID>` |
-| 3D Hoots talking keyframe (open mouth) | `<CHARACTER_TALKING_KEYFRAME_ID>` |
+| <MENTOR_NAME>                   | `<MENTOR_REF_MEDIA_ID>` |
+| <SUPPORTING1_NAME>              | `<SUPPORTING1_REF_MEDIA_ID>` |
+| <SUPPORTING2_NAME>              | `<SUPPORTING2_REF_MEDIA_ID>` |
+| 3D <CHARACTER_NAME> talking keyframe (open mouth) | `<CHARACTER_TALKING_KEYFRAME_ID>` |
 
 3D character look sheet + more IDs: `3d/style-bible-3d.md`. Source art: `<your-character-art-folder>/`.
 Multi-character stills: pass both refs (role `image`) and call them "reference 1 / reference 2".
