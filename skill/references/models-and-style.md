@@ -34,6 +34,6 @@ reference." For dialogue shots add: open / talking mouth. Describe <CHARACTER_NA
 Multi-character stills: pass both refs (role `image`) and call them "reference 1 / reference 2".
 
 ## Lip-sync recipe (Wan 2.7)
-Open-mouth keyframe + "big, exaggerated, CONTROLLED beak movements synced to the voice; beak
+Open-mouth keyframe + "big, exaggerated, CONTROLLED mouth movements synced to the voice; mouth
 moves ONLY while words are spoken, closed during pauses, emoting with eyes/brows" + an
-expression arc matching the line. Verify with the `lipsync-qa` skill.
+expression arc matching the line. Verify with the bundled Lip-Sync QA pass (`scripts/check_lipsync.py`).

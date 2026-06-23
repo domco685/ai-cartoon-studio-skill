@@ -101,7 +101,7 @@ dialogue shots use an **open-mouth talking** pose. New scenes/characters: keep r
 Animate each still with Higgsfield `wan2_7` (start_image = the still, audio = that shot's mp3),
 720p, duration = audio length (≤15). Use the pause rule + exaggerated-but-controlled mouth
 prompt. For a guaranteed end pose (wink etc.) use start+end frames (max 2 medias → add voice in
-assembly). QA with the `lipsync-qa` skill.
+assembly). Then QA every fresh clip for lip-sync (see Lip-Sync QA below) before assembling.
 
 ### 5. Assemble the movie  → `final/<slug>.mp4`
 Using the bundled `scripts/` (adapt per-episode content) + ffmpeg/PIL:
@@ -272,9 +272,9 @@ reference." For dialogue shots add: open / talking mouth. Describe <CHARACTER_NA
 Multi-character stills: pass both refs (role `image`) and call them "reference 1 / reference 2".
 
 ## Lip-sync recipe (Wan 2.7)
-Open-mouth keyframe + "big, exaggerated, CONTROLLED beak movements synced to the voice; beak
+Open-mouth keyframe + "big, exaggerated, CONTROLLED mouth movements synced to the voice; mouth
 moves ONLY while words are spoken, closed during pauses, emoting with eyes/brows" + an
-expression arc matching the line. Verify with the `lipsync-qa` skill.
+expression arc matching the line. Verify with the bundled Lip-Sync QA pass (`scripts/check_lipsync.py`).
 ````
 
 ---
@@ -1534,26 +1534,11 @@ YouTube Shorts is video-only (no carousel). Fill the `<…_HASHTAGS>` / `<WEBSIT
 
 ---
 
-## 🎬 Second skill: lipsync-qa
+## 🎬 Lip-Sync QA (bundled in this skill)
 
-Install the `lipsync-qa/` folder as `.claude/skills/lipsync-qa/`.
+Part of cartoon-studio — `scripts/check_lipsync.py`. Run it after step 4, before assembling.
 
-
-### lipsync-qa/SKILL.md
-
----
-name: lipsync-qa
-description: >
-  Quality-check lip-sync on AI-generated character animation clips (Higgsfield/Wan, or any
-  talking-character video). Use this BEFORE stitching clips into a final cut, whenever a user
-  says a clip's "lips/mouth aren't synced", asks to "check lip-sync", "QA the animation", or
-  wants to find which shots need re-rendering. Detects the most common failure — the mouth
-  moving during silence — by scanning the voice track for silent gaps and pulling the exact
-  video frames at those moments to inspect. Always run this on a batch of fresh clips rather
-  than waiting for the user to spot problems by eye.
----
-
-# Lip-Sync QA
+### Lip-Sync QA workflow
 
 AI video models (Wan 2.7, etc.) drive a character's mouth from an audio track, but they
 routinely keep the mouth flapping through pauses and silences — the single most common and most
@@ -1580,7 +1565,7 @@ errors — which is what matters before publishing.
    If you don't have the separate VO, omit `--audio` and it uses the clip's own track.
 
    ```bash
-   python3 lipsync-qa/scripts/check_lipsync.py \
+   python3 scripts/check_lipsync.py \
      --video episodes/<ep>/video-clips/shot08a.mp4 \
      --audio episodes/<ep>/audio/shot08a.mp3 \
      --outdir episodes/<ep>/video-clips/qa/shot08a
@@ -1621,7 +1606,7 @@ For a whole episode, loop the checker over every clip, collect the manifests, th
 That keeps the human in the loop with a single glance instead of clip-by-clip back-and-forth.
 
 
-### lipsync-qa/scripts/check_lipsync.py
+### scripts/check_lipsync.py
 ```python
 #!/usr/bin/env python3
 """

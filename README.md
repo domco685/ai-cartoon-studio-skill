@@ -14,8 +14,7 @@ saving the bees,"* it runs the whole pipeline with human approval gates at the c
 - **ffmpeg + Python Pillow** — all local, free editing/text/assembly
 
 ## Install
-1. Copy the `skill/` folder into your project as `.claude/skills/cartoon-studio/`, and the
-   `lipsync-qa/` folder as `.claude/skills/lipsync-qa/`.
+1. Copy the `skill/` folder into your project as `.claude/skills/cartoon-studio/`.
 2. Fill in every `<PLACEHOLDER>` (see the CONFIG table in `ALL-IN-ONE.md`) with your own
    brand, character, cloned-voice id, and character reference image ids. This includes the
    `<TIKTOK_HASHTAGS>` / `<INSTAGRAM_HASHTAGS>` / `<YOUTUBE_HASHTAGS>` / `<WEBSITE>` constants
@@ -24,12 +23,11 @@ saving the bees,"* it runs the whole pipeline with human approval gates at the c
 4. In Claude Code: *"Use cartoon-studio to make an episode about \<your idea\>."*
 
 ## What's here
-- `skill/SKILL.md` — the runbook (7 steps)
+- `skill/SKILL.md` — the runbook (7 steps + a Lip-Sync QA pass)
 - `skill/references/` — script framework, voice API, model/style specs, exact ffmpeg recipe,
   captions + per-platform distribution
-- `skill/scripts/` — caption / SFX / cover / subtitle / slideshow generators + `make_deliverables.py`
-  (per-platform packaging) (Pillow + ffmpeg)
-- `lipsync-qa/` — a second skill that QAs lip-sync (catches a mouth moving during silence)
+- `skill/scripts/` — caption / SFX / cover / subtitle / slideshow generators, `make_deliverables.py`
+  (per-platform packaging), and `check_lipsync.py` (lip-sync QA) (Pillow + ffmpeg)
 - `ALL-IN-ONE.md` — everything above in one file, with the CONFIG placeholder table
 
 ## Per-platform packaging

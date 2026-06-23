@@ -51,7 +51,7 @@ dialogue shots use an **open-mouth talking** pose. New scenes/characters: keep r
 Animate each still with Higgsfield `wan2_7` (start_image = the still, audio = that shot's mp3),
 720p, duration = audio length (≤15). Use the pause rule + exaggerated-but-controlled mouth
 prompt. For a guaranteed end pose (wink etc.) use start+end frames (max 2 medias → add voice in
-assembly). QA with the `lipsync-qa` skill.
+assembly). Then QA every fresh clip for lip-sync (see **Lip-Sync QA** below) before assembling.
 
 ### 5. Assemble the movie  → `final/<slug>.mp4`
 Using the bundled `scripts/` (adapt per-episode content) + ffmpeg/PIL:
@@ -86,6 +86,34 @@ The video master is COPIED into each platform folder; **every folder gets its ow
 `cover.jpg`** and its own caption. Fill the `<…_HASHTAGS>` / `<WEBSITE>` placeholders in
 `make_deliverables.py` first. Hand back the `deliverables/` path. Keep a LOCKED copy + git tag of
 the approved master.
+
+## Lip-Sync QA (run after step 4, before step 5)
+
+AI video models drive the mouth from the audio but routinely keep it flapping through pauses —
+the most common, most noticeable defect. `scripts/check_lipsync.py` automates the catch: it finds
+where the voice is silent and pulls the exact frame the model drew there. During silence the
+mouth must be **closed**; if it's open, that shot is broken and should be re-rendered. Always run
+this on a batch of fresh clips rather than spotting problems by eye.
+
+1. **Run the checker per clip.** Prefer the clean VO mp3 via `--audio` (pure speech → clean
+   silence detection; aligned at t=0 with the clip):
+   ```bash
+   python3 scripts/check_lipsync.py \
+     --video video-clips/shot08a.mp4 --audio audio/shot08a.mp3 \
+     --outdir video-clips/qa/shot08a
+   ```
+   (Create the `qa/` dir first.) It prints a JSON manifest and writes `silence_<t>s.png` (mouth
+   should be CLOSED) + `speech_<t>s.png` (control: mouth should be OPEN/moving).
+2. **View frames + judge.** Read each `silence_*` frame: is the mouth closed? An open/mid-syllable
+   mouth during silence = lip-sync error. `speech_*` frames are the sanity control.
+3. **Verdict per shot:** PASS, or FLAG with timestamp(s) — e.g. "shot08a: FLAG — mouth open at
+   11.4s during a 0.6s pause."
+4. **Fix by re-rendering** (not frame edits): re-run Wan with the pause rule stated emphatically.
+   If a shot fails twice, shorten/remove the long pause in the voice line, then re-render.
+
+Tuning: `--noise` (default `-35dB`) is the silence threshold; `--min-silence` (default `0.35s`)
+is the shortest gap to flag. For a whole episode, loop over every clip and give one consolidated
+PASS/FLAG table.
 
 ## Guardrails
 - **Likeness:** never depict a real living person's recognizable face on this monetized kids'
